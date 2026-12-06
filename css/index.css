@@ -1,0 +1,109 @@
+body {
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+  flex: 1;
+}
+
+header {
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.375rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+.search-box {
+  margin-top: 1.25rem;
+}
+
+.search-box input {
+  width: 100%;
+  max-width: 360px;
+  padding: 0.6rem 0.875rem;
+  font-family: inherit;
+  font-size: var(--text-base);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.search-box input:focus {
+  border-color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+  color: var(--accent);
+}
+
+.card:hover .card-title {
+  color: var(--accent-hover);
+}
+
+.card-desc {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.empty-state {
+  display: none;
+  color: var(--muted);
+  font-size: var(--text-base);
+  padding: 2rem 0;
+}
+
+footer {
+  text-align: center;
+  padding: 1.25rem;
+  font-size: 0.825rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
