@@ -652,7 +652,7 @@
       <!-- Left: Preview & Merged -->
       <section class="left-pane">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="preview">Preview</button>
+          <button class="tab-btn active" data-tab="preview">Viewer</button>
           <button class="tab-btn" data-tab="merged">
             Merged (<span id="merged-count">0</span>)
           </button>
@@ -679,7 +679,9 @@
 
     <script>
       if (typeof pdfjsLib === "undefined" || typeof PDFLib === "undefined") {
-        alert("Không thể tải thư viện xử lý PDF (pdf.js / pdf-lib). Vui lòng kiểm tra kết nối mạng.");
+        alert(
+          "Không thể tải thư viện xử lý PDF (pdf.js / pdf-lib). Vui lòng kiểm tra kết nối mạng.",
+        );
       } else {
         pdfjsLib.GlobalWorkerOptions.workerSrc =
           "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -714,11 +716,14 @@
       let activeMatchIdx = -1;
       let searchToken = 0;
       let searchDebounceTimer = null;
-      const defaultDropText = 'Kéo &amp; thả nhiều file PDF vào đây, hoặc <strong>click để chọn file</strong>.';
+      const defaultDropText =
+        "Kéo &amp; thả nhiều file PDF vào đây, hoặc <strong>click để chọn file</strong>.";
 
       function switchTab(tab) {
         activeTab = tab;
-        tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        tabBtns.forEach((b) =>
+          b.classList.toggle("active", b.dataset.tab === tab),
+        );
         panePreview.style.display = activeTab === "preview" ? "block" : "none";
         paneMerged.style.display = activeTab === "merged" ? "block" : "none";
       }
@@ -761,7 +766,9 @@
         dropzone.classList.remove("dragover");
         if (draggedGroup) return;
         const files = Array.from(e.dataTransfer.files).filter(
-          (f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")
+          (f) =>
+            f.type === "application/pdf" ||
+            f.name.toLowerCase().endsWith(".pdf"),
         );
         if (files.length) handleFiles(files);
       });
@@ -779,7 +786,8 @@
           previewObserver.disconnect();
           previewObserver = null;
         }
-        panePreview.innerHTML = '<div class="placeholder">Chọn hoặc click vào một trang PDF bên phải để xem trước.</div>';
+        panePreview.innerHTML =
+          '<div class="placeholder">Chọn hoặc click vào một trang PDF bên phải để xem trước.</div>';
       }
 
       btnClear.addEventListener("click", () => {
@@ -797,7 +805,10 @@
           return await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
         } catch (err) {
           // Fallback if Web Worker is blocked (e.g., file:// origin)
-          return await pdfjsLib.getDocument({ data: bytes.slice(), disableWorker: true }).promise;
+          return await pdfjsLib.getDocument({
+            data: bytes.slice(),
+            disableWorker: true,
+          }).promise;
         }
       }
 
@@ -816,7 +827,7 @@
                 pdfDoc,
                 numPages: pdfDoc.numPages,
                 thumbs: [],
-                textCache: []
+                textCache: [],
               };
               loadedFiles.push(fileObj);
               await renderFileGroup(fileObj);
@@ -925,7 +936,10 @@
           const canvas = document.createElement("canvas");
           canvas.width = viewport.width;
           canvas.height = viewport.height;
-          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          await page.render({
+            canvasContext: canvas.getContext("2d"),
+            viewport,
+          }).promise;
 
           fileObj.thumbs[i] = canvas.toDataURL();
 
@@ -970,9 +984,15 @@
           const currX = tx[4];
           const currY = tx[5];
 
-          if (fullText.length > 0 && !fullText.endsWith(" ") && !item.str.startsWith(" ")) {
-            const lineChanged = prevY !== null && Math.abs(currY - prevY) > fontSize * 0.5;
-            const hasWordGap = prevEndX !== null && currX - prevEndX > fontSize * 0.18;
+          if (
+            fullText.length > 0 &&
+            !fullText.endsWith(" ") &&
+            !item.str.startsWith(" ")
+          ) {
+            const lineChanged =
+              prevY !== null && Math.abs(currY - prevY) > fontSize * 0.5;
+            const hasWordGap =
+              prevEndX !== null && currX - prevEndX > fontSize * 0.18;
             if (lineChanged || hasWordGap) {
               fullText += " ";
             }
@@ -1000,7 +1020,8 @@
         if (!layer) return;
         layer.innerHTML = "";
 
-        if (!searchQuery || searchMatches.length === 0 || !wrap._viewport) return;
+        if (!searchQuery || searchMatches.length === 0 || !wrap._viewport)
+          return;
         const textData = fileObj.textCache[pageIndex];
         if (!textData) return;
 
@@ -1017,7 +1038,10 @@
             const localStart = Math.max(0, m.matchStart - seg.start);
             const localEnd = Math.min(len, m.matchEnd - seg.start);
 
-            const tx = pdfjsLib.Util.transform(viewport.transform, seg.item.transform);
+            const tx = pdfjsLib.Util.transform(
+              viewport.transform,
+              seg.item.transform,
+            );
             const fontHeight =
               Math.hypot(tx[2], tx[3]) ||
               (seg.item.height ? seg.item.height * viewport.scale : 0) ||
@@ -1030,7 +1054,8 @@
             const h = fontHeight * 1.1;
 
             const hl = document.createElement("div");
-            hl.className = "pdf-highlight" + (idx === activeMatchIdx ? " active" : "");
+            hl.className =
+              "pdf-highlight" + (idx === activeMatchIdx ? " active" : "");
             hl.dataset.matchIdx = idx;
             hl.style.left = `${(x / viewport.width) * 100}%`;
             hl.style.top = `${(y / viewport.height) * 100}%`;
@@ -1055,7 +1080,9 @@
         const countEl = panePreview.querySelector(".preview-search-count");
         const btnPrev = panePreview.querySelector(".preview-search-prev");
         const btnNext = panePreview.querySelector(".preview-search-next");
-        const btnClearSearch = panePreview.querySelector(".preview-search-clear");
+        const btnClearSearch = panePreview.querySelector(
+          ".preview-search-clear",
+        );
         if (!countEl) return;
 
         if (!searchQuery) {
@@ -1083,15 +1110,25 @@
         if (!fileObj) return;
 
         const wrap = panePreview.querySelector(
-          `.preview-canvas-wrap[data-page-index="${match.pageIndex}"]`
+          `.preview-canvas-wrap[data-page-index="${match.pageIndex}"]`,
         );
         if (!wrap) return;
 
-        await renderPreviewPage(fileObj, match.pageIndex, wrap, previewRenderToken);
+        await renderPreviewPage(
+          fileObj,
+          match.pageIndex,
+          wrap,
+          previewRenderToken,
+        );
         refreshPreviewHighlights();
 
-        const activeHl = wrap.querySelector(`.pdf-highlight[data-match-idx="${activeMatchIdx}"]`);
-        (activeHl || wrap).scrollIntoView({ behavior: "smooth", block: "center" });
+        const activeHl = wrap.querySelector(
+          `.pdf-highlight[data-match-idx="${activeMatchIdx}"]`,
+        );
+        (activeHl || wrap).scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
       }
 
       async function runPreviewSearch(query) {
@@ -1123,7 +1160,11 @@
           while (true) {
             const idx = data.lowerText.indexOf(qLower, pos);
             if (idx === -1) break;
-            found.push({ pageIndex: p, matchStart: idx, matchEnd: idx + qLower.length });
+            found.push({
+              pageIndex: p,
+              matchStart: idx,
+              matchEnd: idx + qLower.length,
+            });
             pos = idx + Math.max(1, qLower.length);
           }
         }
@@ -1140,23 +1181,30 @@
         }
       }
 
-      function renderPreviewPage(fileObj, pageIndex, wrap, token) {
-      function renderPdfPageIntoWrap(fileObj, pageIndex, wrap, getCurrentToken, token, onRendered) {
+      function renderPdfPageIntoWrap(
+        fileObj,
+        pageIndex,
+        wrap,
+        getCurrentToken,
+        token,
+        onRendered,
+      ) {
         if (wrap.dataset.rendered === "1") return Promise.resolve();
         if (wrap._renderPromise) return wrap._renderPromise;
 
         wrap._renderPromise = (async () => {
           try {
             const page = await fileObj.pdfDoc.getPage(pageIndex + 1);
-            if (token !== previewRenderToken) return;
             if (token !== getCurrentToken()) return;
             const viewport = page.getViewport({ scale: 1.4 });
 
             const canvas = document.createElement("canvas");
             canvas.width = viewport.width;
             canvas.height = viewport.height;
-            await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-            if (token !== previewRenderToken) return;
+            await page.render({
+              canvasContext: canvas.getContext("2d"),
+              viewport,
+            }).promise;
             if (token !== getCurrentToken()) return;
 
             const stage = document.createElement("div");
@@ -1176,12 +1224,8 @@
             wrap._viewport = viewport;
             wrap.dataset.rendered = "1";
 
-            if (searchQuery) {
-              renderPageHighlights(fileObj, pageIndex, wrap);
-            }
             if (onRendered) onRendered();
           } catch (err) {
-            console.error("Failed to render preview page:", pageIndex + 1, err);
             console.error("Failed to render page:", pageIndex + 1, err);
           } finally {
             delete wrap._renderPromise;
@@ -1202,7 +1246,7 @@
             if (searchQuery) {
               renderPageHighlights(fileObj, pageIndex, wrap);
             }
-          }
+          },
         );
       }
 
@@ -1270,8 +1314,12 @@
             }
           });
 
-          btnPrev.addEventListener("click", () => jumpToMatch(activeMatchIdx - 1));
-          btnNext.addEventListener("click", () => jumpToMatch(activeMatchIdx + 1));
+          btnPrev.addEventListener("click", () =>
+            jumpToMatch(activeMatchIdx - 1),
+          );
+          btnNext.addEventListener("click", () =>
+            jumpToMatch(activeMatchIdx + 1),
+          );
           btnClearSearch.addEventListener("click", () => {
             searchInput.value = "";
             runPreviewSearch("");
@@ -1327,7 +1375,7 @@
                 }
               });
             },
-            { root: panePreview, rootMargin: "400px 0px" }
+            { root: panePreview, rootMargin: "400px 0px" },
           );
 
           wraps.forEach((w) => previewObserver.observe(w));
@@ -1339,11 +1387,16 @@
           }
         } else {
           const targetWrap = panePreview.querySelector(
-            `.preview-canvas-wrap[data-page-index="${pageIndex}"]`
+            `.preview-canvas-wrap[data-page-index="${pageIndex}"]`,
           );
           if (targetWrap) {
             targetWrap.scrollIntoView({ behavior: "smooth", block: "start" });
-            renderPreviewPage(fileObj, pageIndex, targetWrap, previewRenderToken);
+            renderPreviewPage(
+              fileObj,
+              pageIndex,
+              targetWrap,
+              previewRenderToken,
+            );
           }
         }
 
@@ -1352,7 +1405,7 @@
 
       function togglePageSelection(fileId, pageIndex) {
         const idx = selectedPages.findIndex(
-          (p) => p.fileId === fileId && p.pageIndex === pageIndex
+          (p) => p.fileId === fileId && p.pageIndex === pageIndex,
         );
         if (idx >= 0) {
           selectedPages.splice(idx, 1);
@@ -1366,7 +1419,9 @@
         const fileObj = loadedFiles.find((f) => f.id === fileId);
         if (!fileObj) return;
         for (let i = 0; i < fileObj.numPages; i++) {
-          const exists = selectedPages.some((p) => p.fileId === fileId && p.pageIndex === i);
+          const exists = selectedPages.some(
+            (p) => p.fileId === fileId && p.pageIndex === i,
+          );
           if (!exists) selectedPages.push({ fileId, pageIndex: i });
         }
         updateUI();
@@ -1388,10 +1443,12 @@
       }
 
       function syncFileOrder() {
-        const orderedIds = Array.from(filesContainer.querySelectorAll(".file-group")).map((el) =>
-          Number(el.dataset.fileId)
+        const orderedIds = Array.from(
+          filesContainer.querySelectorAll(".file-group"),
+        ).map((el) => Number(el.dataset.fileId));
+        loadedFiles.sort(
+          (a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id),
         );
-        loadedFiles.sort((a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id));
         filesContainer.querySelectorAll(".file-group").forEach((el, idx) => {
           const fId = Number(el.dataset.fileId);
           const fileObj = loadedFiles.find((f) => f.id === fId);
@@ -1407,7 +1464,9 @@
       function removeFile(fileId) {
         loadedFiles = loadedFiles.filter((f) => f.id !== fileId);
         selectedPages = selectedPages.filter((p) => p.fileId !== fileId);
-        const group = filesContainer.querySelector(`.file-group[data-file-id="${fileId}"]`);
+        const group = filesContainer.querySelector(
+          `.file-group[data-file-id="${fileId}"]`,
+        );
         if (group) group.remove();
         if (loadedFiles.length === 0) dropzone.classList.remove("compact");
         if (previewFileId === fileId) resetPreview();
@@ -1422,9 +1481,14 @@
         document.querySelectorAll(".page-card").forEach((card) => {
           const fId = Number(card.dataset.fileId);
           const pIdx = Number(card.dataset.pageIndex);
-          const orderIdx = selectedPages.findIndex((p) => p.fileId === fId && p.pageIndex === pIdx);
+          const orderIdx = selectedPages.findIndex(
+            (p) => p.fileId === fId && p.pageIndex === pIdx,
+          );
 
-          card.classList.toggle("viewing", fId === previewFileId && pIdx === previewPageIndex);
+          card.classList.toggle(
+            "viewing",
+            fId === previewFileId && pIdx === previewPageIndex,
+          );
 
           const existingBadge = card.querySelector(".page-badge");
           if (existingBadge) existingBadge.remove();
@@ -1444,10 +1508,15 @@
         panePreview.querySelectorAll(".preview-canvas-wrap").forEach((wrap) => {
           const fId = Number(wrap.dataset.fileId);
           const pIdx = Number(wrap.dataset.pageIndex);
-          const orderIdx = selectedPages.findIndex((p) => p.fileId === fId && p.pageIndex === pIdx);
+          const orderIdx = selectedPages.findIndex(
+            (p) => p.fileId === fId && p.pageIndex === pIdx,
+          );
           const selectBtn = wrap.querySelector(".preview-select-btn");
 
-          wrap.classList.toggle("is-viewing", fId === previewFileId && pIdx === previewPageIndex);
+          wrap.classList.toggle(
+            "is-viewing",
+            fId === previewFileId && pIdx === previewPageIndex,
+          );
           wrap.classList.toggle("is-selected", orderIdx >= 0);
 
           if (selectBtn) {
@@ -1480,12 +1549,11 @@
         }
 
         if (selectedPages.length === 0) {
-          paneMerged.innerHTML = '<div class="placeholder">Chưa có trang nào được chọn để ghép.</div>';
+          paneMerged.innerHTML =
+            '<div class="placeholder">Chưa có trang nào được chọn để ghép.</div>';
           return;
         }
 
-        const list = document.createElement("div");
-        list.className = "merged-list";
         const prevScroll = paneMerged.scrollTop;
         const box = document.createElement("div");
         box.className = "preview-box";
@@ -1503,49 +1571,31 @@
           const fileObj = loadedFiles.find((f) => f.id === item.fileId);
           if (!fileObj) return;
 
-          const row = document.createElement("div");
-          row.className = "merged-item";
           // Add file separator divider whenever transitioning to a new file
           if (item.fileId !== lastFileId) {
             lastFileId = item.fileId;
-            const filePos = loadedFiles.findIndex((f) => f.id === fileObj.id) + 1;
+            const filePos =
+              loadedFiles.findIndex((f) => f.id === fileObj.id) + 1;
             const divider = document.createElement("div");
             divider.className = "merged-file-divider";
 
-          const order = document.createElement("div");
-          order.className = "merged-order";
-          order.textContent = index + 1;
             const dividerLabel = document.createElement("span");
             dividerLabel.className = "merged-file-divider-label";
             dividerLabel.textContent = `File ${filePos}: ${fileObj.name} (${countsByFile.get(fileObj.id)} trang)`;
             dividerLabel.title = fileObj.name;
 
-          const thumb = document.createElement("img");
-          thumb.className = "merged-thumb";
-          thumb.src = fileObj.thumbs[item.pageIndex] || "";
-          thumb.alt = `Trang ${item.pageIndex + 1}`;
             divider.appendChild(dividerLabel);
             box.appendChild(divider);
           }
 
-          const info = document.createElement("div");
-          info.className = "merged-info";
-          info.innerHTML = `<div class="name">${escapeHtml(fileObj.name)}</div><div class="page-num">Trang ${item.pageIndex + 1}</div>`;
           const wrap = document.createElement("div");
           wrap.className = "preview-canvas-wrap is-selected";
           wrap.dataset.fileId = fileObj.id;
           wrap.dataset.pageIndex = item.pageIndex;
 
-          const controls = document.createElement("div");
-          controls.className = "merged-controls";
           const topbar = document.createElement("div");
           topbar.className = "preview-page-topbar";
 
-          const btnDel = document.createElement("button");
-          btnDel.className = "btn btn-sm";
-          btnDel.textContent = "✕";
-          btnDel.title = "Bỏ chọn trang này";
-          btnDel.onclick = () => {
           const pageNum = document.createElement("div");
           pageNum.className = "preview-page-number";
           pageNum.textContent = `Trang ${index + 1} / ${selectedPages.length} (Gốc: Tr.${item.pageIndex + 1})`;
@@ -1559,12 +1609,8 @@
             e.stopPropagation();
             selectedPages.splice(index, 1);
             updateUI();
-          };
           });
 
-          controls.append(btnDel);
-          row.append(order, thumb, info, controls);
-          list.appendChild(row);
           topbar.append(pageNum, removeBtn);
 
           const loading = document.createElement("div");
@@ -1577,7 +1623,6 @@
         });
 
         paneMerged.innerHTML = "";
-        paneMerged.appendChild(list);
         paneMerged.appendChild(box);
         paneMerged.scrollTop = prevScroll;
 
@@ -1592,13 +1637,13 @@
                     target.pageIndex,
                     target.wrap,
                     () => mergedRenderToken,
-                    token
+                    token,
                   );
                 }
               }
             });
           },
-          { root: paneMerged, rootMargin: "400px 0px" }
+          { root: paneMerged, rootMargin: "400px 0px" },
         );
 
         wraps.forEach((w) => mergedObserver.observe(w.wrap));
@@ -1612,17 +1657,26 @@
 
         try {
           const mergedPdf = await PDFLib.PDFDocument.create();
-          const loadedLibDocs = new Map();
 
+          // Batch copyPages per source file so each file's fonts, descriptors,
+          // ToUnicode CMaps, and embedded font streams are preserved cleanly
+          // and shared across pages from the same file without colliding across files.
+          const pagesByFile = new Map();
           for (const item of selectedPages) {
-            let srcDoc = loadedLibDocs.get(item.fileId);
-            if (!srcDoc) {
-              const fileObj = loadedFiles.find((f) => f.id === item.fileId);
-              srcDoc = await PDFLib.PDFDocument.load(fileObj.bytes);
-              loadedLibDocs.set(item.fileId, srcDoc);
+            if (!pagesByFile.has(item.fileId)) {
+              pagesByFile.set(item.fileId, []);
             }
-            const [copiedPage] = await mergedPdf.copyPages(srcDoc, [item.pageIndex]);
-            mergedPdf.addPage(copiedPage);
+            pagesByFile.get(item.fileId).push(item.pageIndex);
+          }
+
+          for (const [fileId, pageIndices] of pagesByFile.entries()) {
+            const fileObj = loadedFiles.find((f) => f.id === fileId);
+            if (!fileObj) continue;
+            const srcDoc = await PDFLib.PDFDocument.load(fileObj.bytes, {
+              ignoreEncryption: true,
+            });
+            const copiedPages = await mergedPdf.copyPages(srcDoc, pageIndices);
+            copiedPages.forEach((page) => mergedPdf.addPage(page));
           }
 
           const pdfBytes = await mergedPdf.save();
@@ -1642,13 +1696,17 @@
       });
 
       function escapeHtml(str) {
-        return str.replace(/[&<>"']/g, (c) => ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;"
-        }[c]));
+        return str.replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
       }
     </script>
   </body>
