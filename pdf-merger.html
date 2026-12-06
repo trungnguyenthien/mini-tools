@@ -13,31 +13,39 @@
         --surface-alt: #f1f5f9;
         --text: #0f172a;
         --muted: #64748b;
-        --border: #cbd5e1;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
         --accent: #2563eb;
         --accent-hover: #1d4ed8;
-        --accent-soft: #dbeafe;
-        --green-bg: #dcfce7;
-        --green-border: #86efac;
-        --green-text: #166534;
+        --accent-soft: #eff6ff;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --green-text: #065f46;
         --danger: #dc2626;
+        --danger-soft: #fef2f2;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
       }
 
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0f172a;
-          --surface: #1e293b;
-          --surface-alt: #0f172a;
-          --text: #f1f5f9;
+          --bg: #0b1120;
+          --surface: #111827;
+          --surface-alt: #1e293b;
+          --text: #f8fafc;
           --muted: #94a3b8;
-          --border: #334155;
+          --border: #1f2937;
+          --border-strong: #334155;
           --accent: #3b82f6;
           --accent-hover: #60a5fa;
-          --accent-soft: #1e3a8a;
-          --green-bg: #14532d;
-          --green-border: #166534;
-          --green-text: #bbf7d0;
+          --accent-soft: #172554;
+          --green-bg: #064e3b;
+          --green-border: #065f46;
+          --green-text: #a7f3d0;
           --danger: #ef4444;
+          --danger-soft: #450a0a;
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+          --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
         }
       }
 
@@ -48,7 +56,8 @@
       }
 
       body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         background: var(--bg);
         color: var(--text);
         height: 100vh;
@@ -63,25 +72,29 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding: 0.75rem 1.25rem;
+        padding: 0.65rem 1.25rem;
         background: var(--surface);
         border-bottom: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
         flex-shrink: 0;
+        z-index: 10;
       }
 
       .topbar-left {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 0.85rem;
       }
 
       .back-link {
         text-decoration: none;
         color: var(--muted);
-        font-size: 0.875rem;
-        padding: 0.35rem 0.6rem;
-        border-radius: 6px;
-        border: 1px solid var(--border);
+        font-size: 0.84rem;
+        font-weight: 500;
+        padding: 0.38rem 0.7rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        transition: all 0.15s ease;
       }
 
       .back-link:hover {
@@ -90,54 +103,73 @@
       }
 
       h1 {
-        font-size: 1.125rem;
-        font-weight: 600;
+        font-size: 1.08rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
       }
 
       .topbar-actions {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.5rem;
       }
 
       .btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.5rem 0.9rem;
-        font-size: 0.875rem;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.48rem 0.9rem;
+        font-size: 0.85rem;
         font-weight: 500;
-        border-radius: 7px;
-        border: 1px solid var(--border);
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
         background: var(--surface);
         color: var(--text);
         cursor: pointer;
-        transition: background 0.15s, border-color 0.15s;
+        box-shadow: var(--shadow-sm);
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease,
+          box-shadow 0.15s ease;
       }
 
       .btn:hover:not(:disabled) {
         background: var(--surface-alt);
+        border-color: var(--muted);
       }
 
       .btn:disabled {
-        opacity: 0.5;
+        opacity: 0.45;
         cursor: not-allowed;
+        box-shadow: none;
       }
 
       .btn-primary {
         background: var(--accent);
         border-color: var(--accent);
         color: #ffffff;
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
       }
 
       .btn-primary:hover:not(:disabled) {
         background: var(--accent-hover);
         border-color: var(--accent-hover);
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      }
+
+      .btn-danger-soft:hover:not(:disabled) {
+        color: var(--danger);
+        border-color: var(--danger);
+        background: var(--danger-soft);
       }
 
       .btn-sm {
-        padding: 0.25rem 0.55rem;
+        padding: 0.28rem 0.62rem;
         font-size: 0.78rem;
+        border-radius: 6px;
       }
 
       /* Main Split Layout */
@@ -150,45 +182,53 @@
       /* Left Pane: Preview & Merged */
       .left-pane {
         width: 40%;
-        min-width: 320px;
+        min-width: 340px;
         display: flex;
         flex-direction: column;
         border-right: 1px solid var(--border);
-        background: var(--surface);
+        background: var(--surface-alt);
       }
 
       .tabs {
         display: flex;
-        gap: 0.5rem;
-        padding: 0.75rem 1rem;
-        border-bottom: 1px solid var(--border);
+        gap: 0.25rem;
+        padding: 4px;
+        margin: 0.75rem 1rem 0.65rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
         background: var(--surface);
+        box-shadow: var(--shadow-sm);
       }
 
       .tab-btn {
         flex: 1;
-        padding: 0.5rem 0.75rem;
-        font-size: 0.9rem;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.86rem;
         font-weight: 500;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--surface-alt);
-        color: var(--text);
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
         cursor: pointer;
-        transition: all 0.15s;
+        transition: all 0.15s ease;
+      }
+
+      .tab-btn:hover:not(.active) {
+        color: var(--text);
+        background: var(--surface-alt);
       }
 
       .tab-btn.active {
-        background: var(--accent-soft);
-        border-color: var(--accent);
-        color: var(--accent);
+        background: var(--accent);
+        color: #ffffff;
         font-weight: 600;
+        box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
       }
 
       .pane-content {
         flex: 1;
         overflow-y: auto;
-        padding: 1rem;
+        padding: 0.25rem 1rem 1rem;
         background: var(--surface-alt);
       }
 
@@ -207,50 +247,93 @@
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         color: var(--muted);
         background: var(--surface);
-        padding: 0.6rem 0.75rem;
-        border-radius: 6px;
+        padding: 0.65rem 0.8rem;
+        border-radius: 10px;
         border: 1px solid var(--border);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        box-shadow:
+          0 -6px 0 0 var(--surface-alt),
+          var(--shadow-md);
       }
 
       .preview-meta-top {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.65rem;
+      }
+
+      .preview-filename {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text);
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+
+      .preview-page-pill {
+        flex-shrink: 0;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
       }
 
       .preview-searchbar {
         display: flex;
         align-items: center;
-        gap: 0.4rem;
+        gap: 0.35rem;
       }
 
       .preview-search-input {
         flex: 1;
         min-width: 0;
-        padding: 0.35rem 0.6rem;
+        padding: 0.4rem 0.65rem;
         font-size: 0.82rem;
         color: var(--text);
         background: var(--surface-alt);
         border: 1px solid var(--border);
-        border-radius: 5px;
+        border-radius: 7px;
         outline: none;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
       }
 
       .preview-search-input:focus {
         border-color: var(--accent);
+        background: var(--surface);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
       }
 
       .preview-search-count {
-        font-size: 0.78rem;
-        color: var(--muted);
-        min-width: 3.2rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 0.22rem 0.5rem;
+        border-radius: 999px;
         text-align: center;
         white-space: nowrap;
+      }
+
+      .preview-search-count:empty {
+        display: none;
+      }
+
+      .preview-searchbar .btn-sm {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        box-shadow: none;
       }
 
       .preview-canvas-wrap {
@@ -349,7 +432,9 @@
         color: var(--accent);
         cursor: pointer;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-        transition: background 0.15s, color 0.15s;
+        transition:
+          background 0.15s,
+          color 0.15s;
       }
 
       .preview-select-btn:hover {
@@ -415,7 +500,9 @@
         color: var(--muted);
         background: var(--surface);
         cursor: pointer;
-        transition: border-color 0.15s, background 0.15s;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
         margin-bottom: 1rem;
       }
 
@@ -448,10 +535,11 @@
         background: var(--green-bg);
         border: 1px solid var(--green-border);
         color: var(--green-text);
-        border-radius: 6px;
+        border-radius: 10px;
         margin-bottom: 0.75rem;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         font-weight: 600;
+        box-shadow: var(--shadow-sm);
         cursor: grab;
         user-select: none;
       }
@@ -474,7 +562,7 @@
       }
 
       .drag-handle {
-        opacity: 0.65;
+        opacity: 0.55;
         font-size: 1rem;
         line-height: 1;
         flex-shrink: 0;
@@ -482,8 +570,20 @@
 
       .file-actions {
         display: flex;
-        gap: 0.4rem;
+        gap: 0.35rem;
         flex-shrink: 0;
+      }
+
+      .file-actions .btn-sm {
+        border-color: rgba(6, 95, 70, 0.16);
+        background: rgba(255, 255, 255, 0.85);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .file-actions .btn-sm {
+          border-color: rgba(167, 243, 208, 0.2);
+          background: rgba(15, 23, 42, 0.65);
+        }
       }
 
       .pages-grid {
@@ -491,8 +591,9 @@
         flex-direction: row;
         gap: 0.75rem;
         overflow-x: auto;
-        padding-bottom: 0.5rem;
+        padding: 0.15rem 0.1rem 0.55rem;
         align-items: flex-start;
+        scrollbar-width: thin;
       }
 
       .page-card {
@@ -500,13 +601,17 @@
         flex: 0 0 115px;
         background: var(--surface);
         border: 2px solid var(--border);
-        border-radius: 6px;
-        padding: 0.35rem;
+        border-radius: 8px;
+        padding: 0.4rem;
         cursor: pointer;
         display: flex;
         flex-direction: column;
         align-items: center;
-        transition: border-color 0.15s, transform 0.1s;
+        box-shadow: var(--shadow-sm);
+        transition:
+          border-color 0.15s ease,
+          transform 0.12s ease,
+          box-shadow 0.15s ease;
       }
 
       .page-card:hover {
@@ -590,7 +695,9 @@
           hidden
         />
         <button class="btn" id="btn-load">+ Thêm file PDF</button>
-        <button class="btn" id="btn-clear" disabled>Xóa tất cả</button>
+        <button class="btn btn-danger-soft" id="btn-clear" disabled>
+          Xóa tất cả
+        </button>
         <button class="btn btn-primary" id="btn-merge" disabled>
           Tải PDF đã ghép (0)
         </button>
@@ -864,7 +971,7 @@
         btnDeselectAll.onclick = () => deselectAllInFile(fileObj.id);
 
         const btnRemove = document.createElement("button");
-        btnRemove.className = "btn btn-sm";
+        btnRemove.className = "btn btn-sm btn-danger-soft";
         btnRemove.textContent = "Xóa";
         btnRemove.onclick = () => removeFile(fileObj.id);
 
@@ -922,7 +1029,8 @@
         let prevY = null;
 
         for (const item of textContent.items) {
-          if (!item.str) {
+          const str = (item.str || "").normalize("NFC");
+          if (!str) {
             if (item.hasEOL && fullText.length > 0 && !fullText.endsWith(" ")) {
               fullText += " ";
             }
@@ -936,7 +1044,7 @@
           if (
             fullText.length > 0 &&
             !fullText.endsWith(" ") &&
-            !item.str.startsWith(" ")
+            !str.startsWith(" ")
           ) {
             const lineChanged =
               prevY !== null && Math.abs(currY - prevY) > fontSize * 0.5;
@@ -948,9 +1056,9 @@
           }
 
           const start = fullText.length;
-          fullText += item.str;
+          fullText += str;
           const end = fullText.length;
-          segments.push({ item, start, end });
+          segments.push({ item, str, start, end });
 
           prevEndX = currX + (item.width || 0);
           prevY = currY;
@@ -982,8 +1090,7 @@
           for (const seg of textData.segments) {
             if (seg.end <= m.matchStart || seg.start >= m.matchEnd) continue;
 
-            const itemStr = seg.item.str;
-            const len = itemStr.length || 1;
+            const len = seg.str.length || 1;
             const localStart = Math.max(0, m.matchStart - seg.start);
             const localEnd = Math.min(len, m.matchEnd - seg.start);
 
@@ -1051,6 +1158,10 @@
       async function jumpToMatch(idx) {
         if (searchMatches.length === 0) return;
         const len = searchMatches.length;
+        const prevPage =
+          activeMatchIdx >= 0 && searchMatches[activeMatchIdx]
+            ? searchMatches[activeMatchIdx].pageIndex
+            : null;
         activeMatchIdx = ((idx % len) + len) % len;
         updateSearchToolbarUI();
 
@@ -1063,25 +1174,42 @@
         );
         if (!wrap) return;
 
+        const wasRendered = wrap.dataset.rendered === "1";
         await renderPreviewPage(
           fileObj,
           match.pageIndex,
           wrap,
           previewRenderToken,
         );
+        if (match.pageIndex > 0) {
+          const prevWrap = panePreview.querySelector(
+            `.preview-canvas-wrap[data-page-index="${match.pageIndex - 1}"]`,
+          );
+          if (prevWrap && prevWrap.dataset.rendered !== "1") {
+            await renderPreviewPage(
+              fileObj,
+              match.pageIndex - 1,
+              prevWrap,
+              previewRenderToken,
+            );
+          }
+        }
+
         refreshPreviewHighlights();
 
         const activeHl = wrap.querySelector(
           `.pdf-highlight[data-match-idx="${activeMatchIdx}"]`,
         );
+        const samePage = prevPage === match.pageIndex;
+        const scrollBehavior = samePage && wasRendered ? "smooth" : "auto";
         (activeHl || wrap).scrollIntoView({
-          behavior: "smooth",
+          behavior: scrollBehavior,
           block: "center",
         });
       }
 
       async function runPreviewSearch(query) {
-        searchQuery = query.trim();
+        searchQuery = query.trim().normalize("NFC");
         const token = ++searchToken;
         searchMatches = [];
         activeMatchIdx = -1;
@@ -1224,8 +1352,8 @@
           meta.className = "preview-meta";
           meta.innerHTML = `
             <div class="preview-meta-top">
-              <span><strong>${escapeHtml(fileObj.name)}</strong></span>
-              <span>${fileObj.numPages} trang</span>
+              <span class="preview-filename" title="${escapeHtml(fileObj.name)}">${escapeHtml(fileObj.name)}</span>
+              <span class="preview-page-pill">${fileObj.numPages} trang</span>
             </div>
             <div class="preview-searchbar">
               <input type="search" class="preview-search-input" placeholder="Tìm chữ trong file PDF..." aria-label="Tìm chữ trong file PDF" />
@@ -1277,10 +1405,21 @@
 
           box.appendChild(meta);
 
+          let estimatedMinHeight = 520;
+          try {
+            const firstPage = await fileObj.pdfDoc.getPage(1);
+            if (token !== previewRenderToken) return;
+            const vp1 = firstPage.getViewport({ scale: 1.4 });
+            const availW = Math.max(240, panePreview.clientWidth - 60);
+            const scaleFit = Math.min(1, availW / vp1.width);
+            estimatedMinHeight = Math.round(vp1.height * scaleFit) + 70;
+          } catch (_) {}
+
           const wraps = [];
           for (let i = 0; i < fileObj.numPages; i++) {
             const wrap = document.createElement("div");
             wrap.className = "preview-canvas-wrap";
+            wrap.style.minHeight = `${estimatedMinHeight}px`;
             wrap.dataset.fileId = fileObj.id;
             wrap.dataset.pageIndex = i;
 
@@ -1628,13 +1767,20 @@
             copiedPages.forEach((page) => mergedPdf.addPage(page));
           }
 
+          const now = new Date();
+          mergedPdf.setCreationDate(now);
+          mergedPdf.setModificationDate(now);
+
+          const pad = (n) => String(n).padStart(2, "0");
+          const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+
           const pdfBytes = await mergedPdf.save();
           const blob = new Blob([pdfBytes], { type: "application/pdf" });
           const url = URL.createObjectURL(blob);
 
           const a = document.createElement("a");
           a.href = url;
-          a.download = "merged.pdf";
+          a.download = `merged_${timestamp}.pdf`;
           a.click();
           URL.revokeObjectURL(url);
         } catch (err) {
