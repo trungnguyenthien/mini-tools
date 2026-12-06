@@ -21,6 +21,7 @@
         --green-bg: #ecfdf5;
         --green-border: #a7f3d0;
         --green-text: #065f46;
+        --page-badge-bg: #16a34a;
         --danger: #dc2626;
         --danger-soft: #fef2f2;
         --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -42,6 +43,7 @@
           --green-bg: #064e3b;
           --green-border: #065f46;
           --green-text: #a7f3d0;
+          --page-badge-bg: #15803d;
           --danger: #ef4444;
           --danger-soft: #450a0a;
           --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -336,6 +338,15 @@
         box-shadow: none;
       }
 
+      .preview-viewer-bar {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 0.5rem;
+        padding-top: 0.45rem;
+        border-top: 1px solid var(--border);
+      }
+
       .preview-canvas-wrap {
         position: relative;
         width: 100%;
@@ -348,7 +359,7 @@
         border: 2px solid var(--border);
         border-radius: 6px;
         padding: 0.75rem;
-        scroll-margin-top: 5.5rem;
+        scroll-margin-top: 8.5rem;
       }
 
       .preview-page-stage {
@@ -376,7 +387,7 @@
         position: absolute;
         background: rgba(250, 204, 21, 0.45);
         border-radius: 2px;
-        scroll-margin-top: 6rem;
+        scroll-margin-top: 9rem;
       }
 
       .pdf-highlight.active {
@@ -413,9 +424,9 @@
         padding: 0.25rem 0.75rem;
         font-size: 0.85rem;
         font-weight: 700;
-        color: var(--text);
-        background: var(--surface-alt);
-        border: 1px solid var(--border);
+        color: #ffffff;
+        background: var(--page-badge-bg);
+        border: 1px solid transparent;
         border-radius: 999px;
         white-space: nowrap;
       }
@@ -638,11 +649,13 @@
 
       .page-label {
         margin-bottom: 0.35rem;
-        font-size: 0.78rem;
-        color: var(--text);
-        font-weight: 600;
+        padding: 0.15rem 0.5rem;
+        font-size: 0.75rem;
+        color: #ffffff;
+        background: var(--page-badge-bg);
+        border-radius: 999px;
+        font-weight: 700;
         text-align: center;
-        width: 100%;
       }
 
       .page-badge {
@@ -772,8 +785,54 @@
       let activeMatchIdx = -1;
       let searchToken = 0;
       let searchDebounceTimer = null;
+      let programmaticScrollUntil = 0;
+      let previewScrollRaf = null;
       const defaultDropText =
         "Kéo &amp; thả nhiều file PDF vào đây, hoặc <strong>click để chọn file</strong>.";
+
+      function updateCurrentPreviewPageFromScroll() {
+        if (previewFileId === null || activeTab !== "preview") return;
+        if (performance.now() < programmaticScrollUntil) return;
+
+        const paneRect = panePreview.getBoundingClientRect();
+        const metaEl = panePreview.querySelector(".preview-meta");
+        const vpTop = metaEl
+          ? metaEl.getBoundingClientRect().bottom
+          : paneRect.top;
+        const vpBottom = paneRect.bottom;
+
+        let bestIdx = previewPageIndex ?? 0;
+        let bestOverlap = -1;
+
+        panePreview.querySelectorAll(".preview-canvas-wrap").forEach((wrap) => {
+          const rect = wrap.getBoundingClientRect();
+          const overlap = Math.max(
+            0,
+            Math.min(rect.bottom, vpBottom) - Math.max(rect.top, vpTop),
+          );
+          if (overlap > bestOverlap) {
+            bestOverlap = overlap;
+            bestIdx = Number(wrap.dataset.pageIndex);
+          }
+        });
+
+        if (bestOverlap > 0 && bestIdx !== previewPageIndex) {
+          previewPageIndex = bestIdx;
+          updateViewerPageControls();
+        }
+      }
+
+      panePreview.addEventListener(
+        "scroll",
+        () => {
+          if (previewScrollRaf) return;
+          previewScrollRaf = requestAnimationFrame(() => {
+            previewScrollRaf = null;
+            updateCurrentPreviewPageFromScroll();
+          });
+        },
+        { passive: true },
+      );
 
       function switchTab(tab) {
         activeTab = tab;
@@ -1202,6 +1261,10 @@
         );
         const samePage = prevPage === match.pageIndex;
         const scrollBehavior = samePage && wasRendered ? "smooth" : "auto";
+        previewPageIndex = match.pageIndex;
+        programmaticScrollUntil =
+          performance.now() + (scrollBehavior === "smooth" ? 500 : 120);
+        updateViewerPageControls();
         (activeHl || wrap).scrollIntoView({
           behavior: scrollBehavior,
           block: "center",
@@ -1362,12 +1425,23 @@
               <button type="button" class="btn btn-sm preview-search-next" title="Kết quả tiếp (Enter)" disabled>&darr;</button>
               <button type="button" class="btn btn-sm preview-search-clear" title="Xóa tìm kiếm (Esc)" disabled>&#10005;</button>
             </div>
+            <div class="preview-viewer-bar">
+              <div class="preview-page-number">Trang ${pageIndex + 1} / ${fileObj.numPages}</div>
+              <button type="button" class="preview-select-btn">Select</button>
+            </div>
           `;
 
           const searchInput = meta.querySelector(".preview-search-input");
           const btnPrev = meta.querySelector(".preview-search-prev");
           const btnNext = meta.querySelector(".preview-search-next");
           const btnClearSearch = meta.querySelector(".preview-search-clear");
+          const stickySelectBtn = meta.querySelector(".preview-select-btn");
+
+          stickySelectBtn.addEventListener("click", () => {
+            if (previewFileId !== null && previewPageIndex !== null) {
+              togglePageSelection(previewFileId, previewPageIndex);
+            }
+          });
 
           searchInput.addEventListener("input", () => {
             clearTimeout(searchDebounceTimer);
@@ -1423,31 +1497,11 @@
             wrap.dataset.fileId = fileObj.id;
             wrap.dataset.pageIndex = i;
 
-            const topbar = document.createElement("div");
-            topbar.className = "preview-page-topbar";
-
-            const pageNum = document.createElement("div");
-            pageNum.className = "preview-page-number";
-            pageNum.textContent = `Trang ${i + 1} / ${fileObj.numPages}`;
-
-            const selectBtn = document.createElement("button");
-            selectBtn.type = "button";
-            selectBtn.className = "preview-select-btn";
-            selectBtn.dataset.fileId = fileObj.id;
-            selectBtn.dataset.pageIndex = i;
-            selectBtn.textContent = "Select";
-            selectBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              togglePageSelection(fileObj.id, i);
-            });
-
-            topbar.append(pageNum, selectBtn);
-
             const loading = document.createElement("div");
             loading.className = "preview-page-loading";
             loading.textContent = `Đang tải trang ${i + 1}...`;
 
-            wrap.append(topbar, loading);
+            wrap.append(loading);
             box.appendChild(wrap);
             wraps.push(wrap);
           }
@@ -1470,6 +1524,7 @@
 
           const targetWrap = wraps[pageIndex];
           if (targetWrap) {
+            programmaticScrollUntil = performance.now() + 150;
             targetWrap.scrollIntoView({ behavior: "auto", block: "start" });
             renderPreviewPage(fileObj, pageIndex, targetWrap, token);
           }
@@ -1478,6 +1533,7 @@
             `.preview-canvas-wrap[data-page-index="${pageIndex}"]`,
           );
           if (targetWrap) {
+            programmaticScrollUntil = performance.now() + 500;
             targetWrap.scrollIntoView({ behavior: "smooth", block: "start" });
             renderPreviewPage(
               fileObj,
@@ -1562,6 +1618,57 @@
         updateUI();
       }
 
+      function updateViewerPageControls() {
+        const fileObj = loadedFiles.find((f) => f.id === previewFileId);
+        const pageNumEl = panePreview.querySelector(
+          ".preview-viewer-bar .preview-page-number",
+        );
+        const selectBtn = panePreview.querySelector(
+          ".preview-viewer-bar .preview-select-btn",
+        );
+
+        if (fileObj && previewPageIndex !== null) {
+          if (pageNumEl) {
+            pageNumEl.textContent = `Trang ${previewPageIndex + 1} / ${fileObj.numPages}`;
+          }
+          const orderIdx = selectedPages.findIndex(
+            (p) =>
+              p.fileId === previewFileId && p.pageIndex === previewPageIndex,
+          );
+          if (selectBtn) {
+            if (orderIdx >= 0) {
+              selectBtn.classList.add("selected");
+              selectBtn.textContent = `✓ Đã chọn (#${orderIdx + 1})`;
+            } else {
+              selectBtn.classList.remove("selected");
+              selectBtn.textContent = "Select";
+            }
+          }
+        }
+
+        document.querySelectorAll(".page-card").forEach((card) => {
+          const fId = Number(card.dataset.fileId);
+          const pIdx = Number(card.dataset.pageIndex);
+          card.classList.toggle(
+            "viewing",
+            fId === previewFileId && pIdx === previewPageIndex,
+          );
+        });
+
+        panePreview.querySelectorAll(".preview-canvas-wrap").forEach((wrap) => {
+          const fId = Number(wrap.dataset.fileId);
+          const pIdx = Number(wrap.dataset.pageIndex);
+          const orderIdx = selectedPages.findIndex(
+            (p) => p.fileId === fId && p.pageIndex === pIdx,
+          );
+          wrap.classList.toggle(
+            "is-viewing",
+            fId === previewFileId && pIdx === previewPageIndex,
+          );
+          wrap.classList.toggle("is-selected", orderIdx >= 0);
+        });
+      }
+
       function updateUI() {
         sortSelectedPages();
 
@@ -1571,11 +1678,6 @@
           const pIdx = Number(card.dataset.pageIndex);
           const orderIdx = selectedPages.findIndex(
             (p) => p.fileId === fId && p.pageIndex === pIdx,
-          );
-
-          card.classList.toggle(
-            "viewing",
-            fId === previewFileId && pIdx === previewPageIndex,
           );
 
           const existingBadge = card.querySelector(".page-badge");
@@ -1592,31 +1694,7 @@
           }
         });
 
-        // Update Select buttons & state inside Preview pane
-        panePreview.querySelectorAll(".preview-canvas-wrap").forEach((wrap) => {
-          const fId = Number(wrap.dataset.fileId);
-          const pIdx = Number(wrap.dataset.pageIndex);
-          const orderIdx = selectedPages.findIndex(
-            (p) => p.fileId === fId && p.pageIndex === pIdx,
-          );
-          const selectBtn = wrap.querySelector(".preview-select-btn");
-
-          wrap.classList.toggle(
-            "is-viewing",
-            fId === previewFileId && pIdx === previewPageIndex,
-          );
-          wrap.classList.toggle("is-selected", orderIdx >= 0);
-
-          if (selectBtn) {
-            if (orderIdx >= 0) {
-              selectBtn.classList.add("selected");
-              selectBtn.textContent = `✓ Đã chọn (#${orderIdx + 1})`;
-            } else {
-              selectBtn.classList.remove("selected");
-              selectBtn.textContent = "Select";
-            }
-          }
-        });
+        updateViewerPageControls();
 
         // Update counts & buttons
         const count = selectedPages.length;
