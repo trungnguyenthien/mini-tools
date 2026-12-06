@@ -27,9 +27,6 @@
         <button class="btn btn-danger-soft" id="btn-clear" disabled>
           Xóa tất cả
         </button>
-        <button class="btn btn-primary" id="btn-merge" disabled>
-          Tải PDF đã ghép (0)
-        </button>
       </div>
     </header>
 
@@ -48,7 +45,17 @@
           </div>
         </div>
         <div class="pane-content" id="pane-merged" style="display: none">
-          <div class="placeholder">Chưa có trang nào được chọn để ghép.</div>
+          <div class="merged-toolbar" id="merged-toolbar" style="display: none">
+            <span class="merged-review-status" id="merged-review-status">
+              Cuộn xem hết trang để mở khóa tải về
+            </span>
+            <button class="btn btn-primary btn-sm" id="btn-merge" disabled>
+              Tải PDF đã ghép (0)
+            </button>
+          </div>
+          <div id="merged-pages-container">
+            <div class="placeholder">Chưa có trang nào được chọn để ghép.</div>
+          </div>
         </div>
       </section>
 
@@ -81,6 +88,13 @@
       const filesContainer = document.getElementById("files-container");
       const panePreview = document.getElementById("pane-preview");
       const paneMerged = document.getElementById("pane-merged");
+      const mergedToolbar = document.getElementById("merged-toolbar");
+      const mergedReviewStatus = document.getElementById(
+        "merged-review-status",
+      );
+      const mergedPagesContainer = document.getElementById(
+        "merged-pages-container",
+      );
       const mergedCountEl = document.getElementById("merged-count");
       const tabBtns = document.querySelectorAll(".tab-btn");
 
@@ -96,6 +110,8 @@
       let previewObserver = null;
       let mergedRenderToken = 0;
       let mergedObserver = null;
+      let hasReviewedMerged = false;
+      let lastSelectionSignature = "";
       let searchQuery = "";
       let searchMatches = []; // { pageIndex, matchStart, matchEnd }
       let activeMatchIdx = -1;
@@ -150,6 +166,48 @@
         { passive: true },
       );
 
+      function updateMergedToolbarUI() {
+        const count = selectedPages.length;
+        mergedToolbar.style.display = count > 0 ? "flex" : "none";
+        btnMerge.textContent = `Tải PDF đã ghép (${count})`;
+        btnMerge.disabled = count === 0 || !hasReviewedMerged;
+        btnMerge.title = hasReviewedMerged
+          ? "Ghép và tải file PDF về máy"
+          : "Vui lòng cuộn xem hết các trang trong tab Merged trước khi tải";
+
+        if (hasReviewedMerged) {
+          mergedReviewStatus.textContent = "✓ Đã review xong";
+          mergedReviewStatus.classList.add("is-ready");
+        } else {
+          mergedReviewStatus.textContent =
+            "Cuộn xem hết trang để mở khóa tải về";
+          mergedReviewStatus.classList.remove("is-ready");
+        }
+      }
+
+      function checkMergedReviewed() {
+        if (
+          activeTab !== "merged" ||
+          selectedPages.length === 0 ||
+          hasReviewedMerged
+        ) {
+          return;
+        }
+        if (paneMerged.clientHeight <= 0) return;
+
+        const atBottom =
+          paneMerged.scrollTop + paneMerged.clientHeight >=
+          paneMerged.scrollHeight - 24;
+        if (atBottom) {
+          hasReviewedMerged = true;
+          updateMergedToolbarUI();
+        }
+      }
+
+      paneMerged.addEventListener("scroll", checkMergedReviewed, {
+        passive: true,
+      });
+
       function switchTab(tab) {
         activeTab = tab;
         tabBtns.forEach((b) =>
@@ -157,6 +215,9 @@
         );
         panePreview.style.display = activeTab === "preview" ? "block" : "none";
         paneMerged.style.display = activeTab === "merged" ? "block" : "none";
+        if (activeTab === "merged") {
+          requestAnimationFrame(checkMergedReviewed);
+        }
       }
 
       // Tab switching
@@ -988,6 +1049,14 @@
       function updateUI() {
         sortSelectedPages();
 
+        const selectionSig = selectedPages
+          .map((p) => `${p.fileId}:${p.pageIndex}`)
+          .join(",");
+        if (selectionSig !== lastSelectionSignature) {
+          lastSelectionSignature = selectionSig;
+          hasReviewedMerged = false;
+        }
+
         // Update badges & viewing highlight on page cards
         document.querySelectorAll(".page-card").forEach((card) => {
           const fId = Number(card.dataset.fileId);
@@ -1015,9 +1084,8 @@
         // Update counts & buttons
         const count = selectedPages.length;
         mergedCountEl.textContent = count;
-        btnMerge.textContent = `Tải PDF đã ghép (${count})`;
-        btnMerge.disabled = count === 0;
         btnClear.disabled = loadedFiles.length === 0;
+        updateMergedToolbarUI();
 
         // Render Merged tab
         renderMergedList();
@@ -1031,7 +1099,6 @@
         }
 
         if (selectedPages.length === 0) {
-          paneMerged.innerHTML =
             '<div class="placeholder">Chưa có trang nào được chọn để ghép.</div>';
           return;
         }
@@ -1072,6 +1139,7 @@
 
           const wrap = document.createElement("div");
           wrap.className = "preview-canvas-wrap is-selected";
+          wrap.style.minHeight = "520px";
           wrap.dataset.fileId = fileObj.id;
           wrap.dataset.pageIndex = item.pageIndex;
 
@@ -1104,8 +1172,8 @@
           wraps.push({ wrap, fileObj, pageIndex: item.pageIndex });
         });
 
-        paneMerged.innerHTML = "";
-        paneMerged.appendChild(box);
+        mergedPagesContainer.innerHTML = "";
+        mergedPagesContainer.appendChild(box);
         paneMerged.scrollTop = prevScroll;
 
         mergedObserver = new IntersectionObserver(
@@ -1120,6 +1188,7 @@
                     target.wrap,
                     () => mergedRenderToken,
                     token,
+                    () => checkMergedReviewed(),
                   );
                 }
               }
@@ -1129,11 +1198,14 @@
         );
 
         wraps.forEach((w) => mergedObserver.observe(w.wrap));
+        if (activeTab === "merged") {
+          requestAnimationFrame(checkMergedReviewed);
+        }
       }
 
       // Merge & Download using pdf-lib
       btnMerge.addEventListener("click", async () => {
-        if (selectedPages.length === 0) return;
+        if (selectedPages.length === 0 || !hasReviewedMerged) return;
         btnMerge.disabled = true;
         btnMerge.textContent = "Đang ghép...";
 
