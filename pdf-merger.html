@@ -648,8 +648,8 @@
       }
 
       .page-label {
-        margin-bottom: 0.35rem;
-        padding: 0.15rem 0.5rem;
+        margin-top: 0.4rem;
+        padding: 0.15rem 0.55rem;
         font-size: 0.75rem;
         color: #ffffff;
         background: var(--page-badge-bg);
@@ -660,8 +660,8 @@
 
       .page-badge {
         position: absolute;
-        top: 4px;
-        right: 4px;
+        top: 6px;
+        right: 6px;
         min-width: 22px;
         height: 22px;
         padding: 0 5px;
@@ -1067,7 +1067,7 @@
           label.className = "page-label";
           label.textContent = `Trang ${i + 1}`;
 
-          card.append(label, canvas);
+          card.append(canvas, label);
           card.addEventListener("click", () => {
             switchTab("preview");
             showPreview(fileObj, i);
