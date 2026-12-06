@@ -337,28 +337,19 @@ body {
     var(--shadow-md);
 }
 
-.merged-review-status {
-  font-size: var(--text-xs);
+.merged-current-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: #b45309;
-  background: #fef3c7;
-  border: 1px solid #fde68a;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
+  color: var(--text);
 }
 
-.merged-review-status.is-ready {
-  color: var(--green-text);
-  background: var(--green-bg);
-  border-color: var(--green-border);
-}
-
-@media (prefers-color-scheme: dark) {
-  .merged-review-status {
-    color: #fcd34d;
-    background: #451a03;
-    border-color: #92400e;
-  }
+.merged-toolbar .btn {
+  flex-shrink: 0;
 }
 
 .merged-file-divider {

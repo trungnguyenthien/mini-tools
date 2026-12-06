@@ -6,8 +6,8 @@
     <title>PDF Page Merger - Mini Tools</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-    <link rel="stylesheet" href="./css/common.css" />
-    <link rel="stylesheet" href="./css/pdf-merger.css" />
+    <link rel="stylesheet" href="./css/common.css?v=2" />
+    <link rel="stylesheet" href="./css/pdf-merger.css?v=2" />
   </head>
   <body>
     <header class="topbar">
@@ -46,9 +46,7 @@
         </div>
         <div class="pane-content" id="pane-merged" style="display: none">
           <div class="merged-toolbar" id="merged-toolbar" style="display: none">
-            <span class="merged-review-status" id="merged-review-status">
-              Cuộn xem hết trang để mở khóa tải về
-            </span>
+            <span class="merged-current-file" id="merged-current-file"></span>
             <button class="btn btn-primary btn-sm" id="btn-merge" disabled>
               Tải PDF đã ghép (0)
             </button>
@@ -89,8 +87,8 @@
       const panePreview = document.getElementById("pane-preview");
       const paneMerged = document.getElementById("pane-merged");
       const mergedToolbar = document.getElementById("merged-toolbar");
-      const mergedReviewStatus = document.getElementById(
-        "merged-review-status",
+      const mergedCurrentFileEl = document.getElementById(
+        "merged-current-file",
       );
       const mergedPagesContainer = document.getElementById(
         "merged-pages-container",
@@ -119,38 +117,79 @@
       let searchDebounceTimer = null;
       let programmaticScrollUntil = 0;
       let previewScrollRaf = null;
+      let mergedScrollRaf = null;
       const defaultDropText =
         "Kéo &amp; thả nhiều file PDF vào đây, hoặc <strong>click để chọn file</strong>.";
+
+      function findMostVisibleWrap(container, stickyHeader, scopeEl) {
+        const paneRect = container.getBoundingClientRect();
+        const vpTop = stickyHeader
+          ? stickyHeader.getBoundingClientRect().bottom
+          : paneRect.top;
+        const vpBottom = paneRect.bottom;
+
+        let bestWrap = null;
+        let bestOverlap = -1;
+
+        (scopeEl || container)
+          .querySelectorAll(".preview-canvas-wrap")
+          .forEach((wrap) => {
+            const rect = wrap.getBoundingClientRect();
+            const overlap = Math.max(
+              0,
+              Math.min(rect.bottom, vpBottom) - Math.max(rect.top, vpTop),
+            );
+            if (overlap > bestOverlap) {
+              bestOverlap = overlap;
+              bestWrap = wrap;
+            }
+          });
+
+        return bestOverlap > 0 ? bestWrap : null;
+      }
 
       function updateCurrentPreviewPageFromScroll() {
         if (previewFileId === null || activeTab !== "preview") return;
         if (performance.now() < programmaticScrollUntil) return;
 
-        const paneRect = panePreview.getBoundingClientRect();
-        const metaEl = panePreview.querySelector(".preview-meta");
-        const vpTop = metaEl
-          ? metaEl.getBoundingClientRect().bottom
-          : paneRect.top;
-        const vpBottom = paneRect.bottom;
+        const bestWrap = findMostVisibleWrap(
+          panePreview,
+          panePreview.querySelector(".preview-meta"),
+        );
+        if (!bestWrap) return;
 
-        let bestIdx = previewPageIndex ?? 0;
-        let bestOverlap = -1;
-
-        panePreview.querySelectorAll(".preview-canvas-wrap").forEach((wrap) => {
-          const rect = wrap.getBoundingClientRect();
-          const overlap = Math.max(
-            0,
-            Math.min(rect.bottom, vpBottom) - Math.max(rect.top, vpTop),
-          );
-          if (overlap > bestOverlap) {
-            bestOverlap = overlap;
-            bestIdx = Number(wrap.dataset.pageIndex);
-          }
-        });
-
-        if (bestOverlap > 0 && bestIdx !== previewPageIndex) {
+        const bestIdx = Number(bestWrap.dataset.pageIndex);
+        if (bestIdx !== previewPageIndex) {
           previewPageIndex = bestIdx;
           updateViewerPageControls();
+        }
+      }
+
+      function updateCurrentMergedFileFromScroll() {
+        if (selectedPages.length === 0) {
+          mergedCurrentFileEl.textContent = "";
+          mergedCurrentFileEl.removeAttribute("title");
+          return;
+        }
+
+        let targetFileId = selectedPages[0].fileId;
+        if (activeTab === "merged") {
+          const bestWrap = findMostVisibleWrap(
+            paneMerged,
+            mergedToolbar,
+            mergedPagesContainer,
+          );
+          if (bestWrap) {
+            targetFileId = Number(bestWrap.dataset.fileId);
+          }
+        }
+
+        const fileIdx = loadedFiles.findIndex((f) => f.id === targetFileId);
+        const fileObj = loadedFiles[fileIdx];
+        if (fileObj) {
+          const label = `File ${fileIdx + 1}: ${fileObj.name}`;
+          mergedCurrentFileEl.textContent = label;
+          mergedCurrentFileEl.title = label;
         }
       }
 
@@ -174,15 +213,7 @@
         btnMerge.title = hasReviewedMerged
           ? "Ghép và tải file PDF về máy"
           : "Vui lòng cuộn xem hết các trang trong tab Merged trước khi tải";
-
-        if (hasReviewedMerged) {
-          mergedReviewStatus.textContent = "✓ Đã review xong";
-          mergedReviewStatus.classList.add("is-ready");
-        } else {
-          mergedReviewStatus.textContent =
-            "Cuộn xem hết trang để mở khóa tải về";
-          mergedReviewStatus.classList.remove("is-ready");
-        }
+        updateCurrentMergedFileFromScroll();
       }
 
       function checkMergedReviewed() {
@@ -204,9 +235,18 @@
         }
       }
 
-      paneMerged.addEventListener("scroll", checkMergedReviewed, {
-        passive: true,
-      });
+      paneMerged.addEventListener(
+        "scroll",
+        () => {
+          checkMergedReviewed();
+          if (mergedScrollRaf) return;
+          mergedScrollRaf = requestAnimationFrame(() => {
+            mergedScrollRaf = null;
+            updateCurrentMergedFileFromScroll();
+          });
+        },
+        { passive: true },
+      );
 
       function switchTab(tab) {
         activeTab = tab;
@@ -216,7 +256,10 @@
         panePreview.style.display = activeTab === "preview" ? "block" : "none";
         paneMerged.style.display = activeTab === "merged" ? "block" : "none";
         if (activeTab === "merged") {
-          requestAnimationFrame(checkMergedReviewed);
+          requestAnimationFrame(() => {
+            checkMergedReviewed();
+            updateCurrentMergedFileFromScroll();
+          });
         }
       }
 
@@ -1175,6 +1218,7 @@
         mergedPagesContainer.innerHTML = "";
         mergedPagesContainer.appendChild(box);
         paneMerged.scrollTop = prevScroll;
+        updateCurrentMergedFileFromScroll();
 
         mergedObserver = new IntersectionObserver(
           (entries) => {
