@@ -162,6 +162,7 @@
         if (bestIdx !== previewPageIndex) {
           previewPageIndex = bestIdx;
           updateViewerPageControls();
+        syncAllFileRangeChips();
         }
       }
 
@@ -400,9 +401,9 @@
         titleText.className = "file-title-text";
         title.append(handle, titleText);
 
-        // Enable drag only when grabbing the header (not action buttons or page thumbnails)
+        // Enable drag only when grabbing the header (not action buttons, inputs, or thumbnails)
         header.addEventListener("mousedown", (e) => {
-          if (!e.target.closest("button")) {
+          if (!e.target.closest("button, input, .file-range-chips")) {
             group.draggable = true;
           }
         });
@@ -439,6 +440,76 @@
         const actions = document.createElement("div");
         actions.className = "file-actions";
 
+        const chipsWrap = document.createElement("div");
+        chipsWrap.className = "file-range-chips";
+        chipsWrap.dataset.fileId = fileObj.id;
+
+        const rangeInput = document.createElement("input");
+        rangeInput.type = "text";
+        rangeInput.className = "file-range-inline-input";
+        rangeInput.placeholder = "1 2 4, ~6, 10~33";
+        rangeInput.title =
+          "Nhập số trang hoặc khoảng trang (VD: 1 2 4, ~6, 6~, 10~33) rồi nhấn Space hoặc Enter";
+        rangeInput.setAttribute("aria-label", `Chọn trang cho ${fileObj.name}`);
+
+        chipsWrap.addEventListener("click", (e) => {
+          if (!e.target.closest(".range-chip-del")) {
+            rangeInput.focus();
+          }
+        });
+
+        const commitRangeInput = () => {
+          const val = rangeInput.value.trim();
+          if (!val) {
+            chipsWrap.classList.remove("is-error");
+            return;
+          }
+          const parsed = parsePageRanges(val, fileObj.numPages);
+          if (parsed === null) {
+            chipsWrap.classList.add("is-error");
+            return;
+          }
+          chipsWrap.classList.remove("is-error");
+          parsed.forEach((pageIndex) => {
+            const exists = selectedPages.some(
+              (p) => p.fileId === fileObj.id && p.pageIndex === pageIndex,
+            );
+            if (!exists) {
+              selectedPages.push({ fileId: fileObj.id, pageIndex });
+            }
+          });
+          rangeInput.value = "";
+          updateUI();
+        };
+
+        rangeInput.addEventListener("input", () => {
+          const sanitized = rangeInput.value.replace(/[^0-9~\s,]/g, "");
+          if (sanitized !== rangeInput.value) {
+            rangeInput.value = sanitized;
+          }
+          chipsWrap.classList.remove("is-error");
+          if (/[\s,]$/.test(rangeInput.value)) {
+            commitRangeInput();
+          }
+        });
+
+        rangeInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commitRangeInput();
+          } else if (e.key === "Backspace" && rangeInput.value === "") {
+            const lastChip = chipsWrap.querySelector(".range-chip:last-of-type");
+            if (lastChip) {
+              const delBtn = lastChip.querySelector(".range-chip-del");
+              if (delBtn) delBtn.click();
+            }
+          }
+        });
+
+        rangeInput.addEventListener("blur", commitRangeInput);
+
+        chipsWrap.appendChild(rangeInput);
+
         const btnSelectAll = document.createElement("button");
         btnSelectAll.className = "btn btn-sm";
         btnSelectAll.textContent = "Chọn tất cả";
@@ -454,7 +525,7 @@
         btnRemove.textContent = "Xóa";
         btnRemove.onclick = () => removeFile(fileObj.id);
 
-        actions.append(btnSelectAll, btnDeselectAll, btnRemove);
+        actions.append(chipsWrap, btnSelectAll, btnDeselectAll, btnRemove);
         header.append(title, actions);
 
         const grid = document.createElement("div");
@@ -483,11 +554,20 @@
           card.dataset.fileId = fileObj.id;
           card.dataset.pageIndex = i;
 
+          const selectPill = document.createElement("button");
+          selectPill.type = "button";
+          selectPill.className = "page-select-pill";
+          selectPill.textContent = "Select";
+          selectPill.addEventListener("click", (e) => {
+            e.stopPropagation();
+            togglePageSelection(fileObj.id, i);
+          });
+
           const label = document.createElement("div");
           label.className = "page-label";
           label.textContent = `Trang ${i + 1}`;
 
-          card.append(canvas, label);
+          card.append(selectPill, canvas, label);
           card.addEventListener("click", () => {
             switchTab("preview");
             showPreview(fileObj, i);
@@ -685,6 +765,7 @@
         programmaticScrollUntil =
           performance.now() + (scrollBehavior === "smooth" ? 500 : 120);
         updateViewerPageControls();
+        syncAllFileRangeChips();
         (activeHl || wrap).scrollIntoView({
           behavior: scrollBehavior,
           block: "center",
@@ -967,6 +1048,108 @@
         updateUI();
       }
 
+      function parsePageRanges(inputStr, numPages) {
+        const trimmed = inputStr.trim();
+        const result = new Set();
+        if (!trimmed) return result;
+
+        const tokens = trimmed.split(/[\s,]+/).filter(Boolean);
+        for (const token of tokens) {
+          let m;
+          if ((m = token.match(/^~(\d+)$/))) {
+            const end = Math.min(numPages, Number(m[1]));
+            for (let p = 1; p <= end; p++) result.add(p - 1);
+          } else if ((m = token.match(/^(\d+)~$/))) {
+            const start = Math.max(1, Number(m[1]));
+            for (let p = start; p <= numPages; p++) result.add(p - 1);
+          } else if ((m = token.match(/^(\d+)~(\d+)$/))) {
+            const a = Number(m[1]);
+            const b = Number(m[2]);
+            const start = Math.max(1, Math.min(a, b));
+            const end = Math.min(numPages, Math.max(a, b));
+            for (let p = start; p <= end; p++) result.add(p - 1);
+          } else if ((m = token.match(/^(\d+)$/))) {
+            const p = Number(m[1]);
+            if (p >= 1 && p <= numPages) result.add(p - 1);
+          } else {
+            return null;
+          }
+        }
+        return result;
+      }
+
+      function getSelectedRangesForFile(fileId) {
+        const indices = selectedPages
+          .filter((p) => p.fileId === fileId)
+          .map((p) => p.pageIndex)
+          .sort((a, b) => a - b);
+
+        const ranges = [];
+        for (const idx of indices) {
+          if (
+            ranges.length > 0 &&
+            ranges[ranges.length - 1].end === idx - 1
+          ) {
+            ranges[ranges.length - 1].end = idx;
+          } else {
+            ranges.push({ start: idx, end: idx });
+          }
+        }
+        return ranges;
+      }
+
+      function syncAllFileRangeChips() {
+        document.querySelectorAll(".file-range-chips").forEach((chipsWrap) => {
+          const fileId = Number(chipsWrap.dataset.fileId);
+          const inlineInput = chipsWrap.querySelector(
+            ".file-range-inline-input",
+          );
+          const wasFocused = document.activeElement === inlineInput;
+
+          chipsWrap
+            .querySelectorAll(".range-chip")
+            .forEach((chip) => chip.remove());
+
+          const ranges = getSelectedRangesForFile(fileId);
+          ranges.forEach(({ start, end }) => {
+            const chip = document.createElement("span");
+            chip.className = "range-chip";
+            const labelText =
+              start === end ? `${start + 1}` : `${start + 1}~${end + 1}`;
+
+            const textSpan = document.createElement("span");
+            textSpan.textContent = labelText;
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "range-chip-del";
+            delBtn.textContent = "×";
+            delBtn.title = `Bỏ chọn trang ${labelText}`;
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectedPages = selectedPages.filter(
+                (p) =>
+                  !(
+                    p.fileId === fileId &&
+                    p.pageIndex >= start &&
+                    p.pageIndex <= end
+                  ),
+              );
+              updateUI();
+            });
+
+            chip.append(textSpan, delBtn);
+            chipsWrap.insertBefore(chip, inlineInput);
+          });
+
+          if (inlineInput) {
+            inlineInput.placeholder =
+              ranges.length > 0 ? "" : "1 2 4, ~6, 10~33";
+            if (wasFocused) inlineInput.focus();
+          }
+        });
+      }
+
       function togglePageSelection(fileId, pageIndex) {
         const idx = selectedPages.findIndex(
           (p) => p.fileId === fileId && p.pageIndex === pageIndex,
@@ -1107,22 +1290,19 @@
           const orderIdx = selectedPages.findIndex(
             (p) => p.fileId === fId && p.pageIndex === pIdx,
           );
-
-          const existingBadge = card.querySelector(".page-badge");
-          if (existingBadge) existingBadge.remove();
+          const selectPill = card.querySelector(".page-select-pill");
 
           if (orderIdx >= 0) {
             card.classList.add("selected");
-            const badge = document.createElement("div");
-            badge.className = "page-badge";
-            badge.textContent = orderIdx + 1;
-            card.appendChild(badge);
+            if (selectPill) selectPill.textContent = `✓ #${orderIdx + 1}`;
           } else {
             card.classList.remove("selected");
+            if (selectPill) selectPill.textContent = "Select";
           }
         });
 
         updateViewerPageControls();
+        syncAllFileRangeChips();
 
         // Update counts & buttons
         const count = selectedPages.length;
