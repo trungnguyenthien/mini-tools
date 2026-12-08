@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hướng dẫn sử dụng - PDF Page Merger</title>
+    <link rel="stylesheet" href="./css/common.css" />
+    <link rel="stylesheet" href="./css/help.css" />
+  </head>
+  <body>
+    <main class="help-container">
+      <header class="help-header">
+        <div>
+          <h1>Hướng dẫn sử dụng PDF Page Merger</h1>
+          <p class="help-subtitle">
+            Công cụ ghép trang PDF trực tiếp trên trình duyệt — không cần backend, không tải file lên máy chủ.
+          </p>
+        </div>
+        <a class="back-link" href="./pdf-merger.html">&larr; Quay lại công cụ</a>
+      </header>
+
+      <section class="help-section">
+        <h2>1. Tải nhiều file PDF</h2>
+        <ul>
+          <li>Bấm nút <strong>+ Thêm file PDF</strong> ở góc trên bên phải hoặc kéo &amp; thả nhiều file PDF cùng lúc vào khung bên phải.</li>
+          <li>Mỗi file được hiển thị thành một hàng ngang riêng (<span class="help-code">File 1</span>, <span class="help-code">File 2</span>...) và cuộn ngang để xem các trang.</li>
+          <li>Nhãn màu xanh lá phía dưới mỗi thumbnail (<span class="help-code">Trang 1</span>, <span class="help-code">Trang 2</span>...) là số thứ tự trang trong file gốc.</li>
+        </ul>
+      </section>
+
+      <section class="help-section">
+        <h2>2. Sắp xếp thứ tự các file</h2>
+        <ul>
+          <li>Giữ và kéo thanh tiêu đề màu xanh lá (<span class="help-code">⠿ File 1: ...</span>) lên hoặc xuống để đổi vị trí các file.</li>
+          <li>Thứ tự file từ trên xuống dưới chính là thứ tự các trang sẽ được ghép vào file PDF kết quả.</li>
+        </ul>
+      </section>
+
+      <section class="help-section">
+        <h2>3. Xem trước &amp; Tìm kiếm chữ (Viewer)</h2>
+        <ul>
+          <li>Click vào ảnh trang ở danh sách ngang bên phải để mở toàn bộ file đó trong cửa sổ <strong>Viewer</strong> bên trái và tự động cuộn tới đúng trang.</li>
+          <li>Sticky header ở đầu <strong>Viewer</strong> luôn hiển thị tên file, số trang đang xem (<span class="help-code">Trang X / Y</span>) và nút <strong>Select</strong> cho trang hiện tại.</li>
+          <li>Ô <strong>Tìm chữ trong file PDF...</strong> hỗ trợ tìm kiếm toàn bộ các trang của file đang xem:
+            <ul>
+              <li><span class="help-code">Enter</span> hoặc nút <span class="help-code">&darr;</span>: nhảy tới kết quả tiếp theo.</li>
+              <li><span class="help-code">Shift + Enter</span> hoặc nút <span class="help-code">&uarr;</span>: quay lại kết quả trước.</li>
+              <li><span class="help-code">Esc</span> hoặc nút <span class="help-code">&#10005;</span>: xóa tìm kiếm.</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <section class="help-section">
+        <h2>4. Chọn trang cần ghép (Merge)</h2>
+        <ul>
+          <li><strong>Chọn trực tiếp từng trang</strong>: Bấm nút <strong>Select</strong> màu xanh dương phía trên thumbnail trang, hoặc bấm nút <strong>Select</strong> trên sticky header của <strong>Viewer</strong>. Trang đã chọn sẽ hiện thứ tự ghép (<span class="help-code">&#10003; #1</span>, <span class="help-code">&#10003; #2</span>...).</li>
+          <li><strong>Chọn / Bỏ chọn nhanh cả file</strong>: Dùng nút <strong>Chọn tất cả</strong> hoặc <strong>Bỏ chọn</strong> trên thanh tiêu đề của từng file.</li>
+          <li><strong>Nhập nhanh bằng ô chip (kiểu máy in)</strong>: Gõ số trang hoặc khoảng trang (chỉ nhập chữ số <span class="help-code">0-9</span> và dấu <span class="help-code">~</span>), sau đó nhấn <span class="help-code">Space</span>, <span class="help-code">,</span> hoặc <span class="help-code">Enter</span> để tạo chip:</li>
+        </ul>
+        <table class="help-table">
+          <thead>
+            <tr>
+              <th>Cú pháp nhập</th>
+              <th>Ý nghĩa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="help-code">1 2 4</span></td>
+              <td>Chọn trang 1, 2 và 4</td>
+            </tr>
+            <tr>
+              <td><span class="help-code">~6</span></td>
+              <td>Chọn từ trang 1 đến trang 6 (gồm cả 1 và 6)</td>
+            </tr>
+            <tr>
+              <td><span class="help-code">6~</span></td>
+              <td>Chọn từ trang 6 đến trang cuối cùng của file</td>
+            </tr>
+            <tr>
+              <td><span class="help-code">10~33</span></td>
+              <td>Chọn từ trang 10 đến trang 33 (gồm cả 10 và 33)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="help-note">
+          Ô chip đồng bộ 2 chiều với trạng thái chọn trang: bấm <span class="help-code">&times;</span> trên chip hoặc nhấn <span class="help-code">Backspace</span> khi ô trống để bỏ chọn nhanh. Thứ tự ghép luôn giữ đúng thứ tự file từ trên xuống và thứ tự trang tăng dần trong cùng một file.
+        </p>
+      </section>
+
+      <section class="help-section">
+        <h2>5. Review &amp; Tải file PDF đã ghép (Merged)</h2>
+        <ul>
+          <li>Chuyển sang tab <strong>Merged</strong> để kiểm tra lại toàn bộ các trang sẽ ghép. Giữa các file có thanh ngăn phân biệt rõ ràng, và sticky header luôn hiển thị tên file bạn đang cuộn tới.</li>
+          <li>Cuộn xem hết danh sách trang trong tab <strong>Merged</strong> để mở khóa nút <strong>Tải PDF đã ghép</strong>.</li>
+          <li>File tải về có định dạng <span class="help-code">merged_YYYY-MM-DD_HH-mm.pdf</span> và giữ nguyên đầy đủ bộ font của tất cả file nguồn.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

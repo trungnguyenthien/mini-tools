@@ -6,8 +6,8 @@
     <title>PDF Page Merger - Mini Tools</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-    <link rel="stylesheet" href="./css/common.css?v=2" />
-    <link rel="stylesheet" href="./css/pdf-merger.css?v=2" />
+    <link rel="stylesheet" href="./css/common.css?v=3" />
+    <link rel="stylesheet" href="./css/pdf-merger.css?v=3" />
   </head>
   <body>
     <header class="topbar">
@@ -23,10 +23,18 @@
           multiple
           hidden
         />
-        <button class="btn" id="btn-load">+ Thêm file PDF</button>
-        <button class="btn btn-danger-soft" id="btn-clear" disabled>
+        <button class="btn btn-primary" id="btn-load">+ Thêm file PDF</button>
+        <button class="btn btn-danger" id="btn-clear" disabled>
           Xóa tất cả
         </button>
+        <a
+          class="btn btn-secondary"
+          href="./help-pdf-merge.html"
+          target="_blank"
+          rel="noopener"
+          style="text-decoration: none"
+          >? Help</a
+        >
       </div>
     </header>
 
@@ -511,17 +519,17 @@
         chipsWrap.appendChild(rangeInput);
 
         const btnSelectAll = document.createElement("button");
-        btnSelectAll.className = "btn btn-sm";
+        btnSelectAll.className = "btn btn-sm btn-success";
         btnSelectAll.textContent = "Chọn tất cả";
         btnSelectAll.onclick = () => selectAllInFile(fileObj.id);
 
         const btnDeselectAll = document.createElement("button");
-        btnDeselectAll.className = "btn btn-sm";
+        btnDeselectAll.className = "btn btn-sm btn-secondary";
         btnDeselectAll.textContent = "Bỏ chọn";
         btnDeselectAll.onclick = () => deselectAllInFile(fileObj.id);
 
         const btnRemove = document.createElement("button");
-        btnRemove.className = "btn btn-sm btn-danger-soft";
+        btnRemove.className = "btn btn-sm btn-danger";
         btnRemove.textContent = "Xóa";
         btnRemove.onclick = () => removeFile(fileObj.id);
 

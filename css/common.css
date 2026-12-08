@@ -137,6 +137,45 @@ h1 {
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
 }
 
+.btn-success {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.25);
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #15803d;
+  border-color: #15803d;
+}
+
+.btn-secondary {
+  background: #475569;
+  border-color: #475569;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(71, 85, 105, 0.25);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #334155;
+  border-color: #334155;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(220, 38, 38, 0.25);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
 .btn-danger-soft:hover:not(:disabled) {
   color: var(--danger);
   border-color: var(--danger);
